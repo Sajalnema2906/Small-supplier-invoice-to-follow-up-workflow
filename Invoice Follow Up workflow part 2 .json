@@ -1,0 +1,460 @@
+{
+  "name": "Invoice Follow Up workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b0f637eb-51fb-4bc5-a9b8-f5c7d94100bb",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1N_5DmvIZe8M62JNYbQt5Xoy0chA0P99YV0smcCw_c9Q",
+          "mode": "list",
+          "cachedResultName": "Invoice Follow Up",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1N_5DmvIZe8M62JNYbQt5Xoy0chA0P99YV0smcCw_c9Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Invoice ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1N_5DmvIZe8M62JNYbQt5Xoy0chA0P99YV0smcCw_c9Q/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "422bc269-b8a8-4a9f-b612-9db3d441646e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oU4XDxZtYMFl8NPC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "836b5304-ebc6-4161-b26d-47525a6781b3",
+              "leftValue": "={{ $json.Payment_Status }}",
+              "rightValue": "Unpaid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a01aec2b-a85e-4718-91fe-b20aac9e214a",
+              "leftValue": "={{ $json.Delivery_Status }}",
+              "rightValue": "Delivered",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "4c1efb05-0df5-44ab-8e7d-64b929d80417",
+              "leftValue": "={{ $json.Dispute_Status }}",
+              "rightValue": "No",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        416,
+        16
+      ],
+      "id": "337abda6-dec1-4bfb-b8ef-370054333eac",
+      "name": "If eligibility "
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2c7795fc-e105-40ab-abd9-ff3be6f78b5a",
+              "leftValue": "={{ DateTime.fromISO($json.Due_Date).startOf('day').toMillis() < $now.startOf('day').toMillis() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        640,
+        -80
+      ],
+      "id": "3a26182a-f4bf-444f-963e-d893b3c77166",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "=himanshupandit8211@gmail.com",
+        "subject": "=Payment Reminder - Invoice {{ $json.Invoice_ID }}",
+        "emailType": "text",
+        "message": "=Dear {{ $json.Customer_Name }},  This is a friendly reminder regarding your outstanding invoice.  Invoice ID: {{ $json.Invoice_ID }} Outstanding Amount: INR {{ $json.Invoice_Amount }} Payment Due Date: {{ $json.Due_Date }}  Our records indicate that your order has been delivered, but payment is still pending.  Kindly arrange the payment at your earliest convenience.  If you have already paid, please share your payment confirmation.  Thank you for your cooperation.  Regards, Accounts Department",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        1088,
+        -272
+      ],
+      "id": "1d9e24fb-a567-44e3-b07f-9efb955fa8d3",
+      "name": "Send a message",
+      "webhookId": "1f96b345-6d4b-4d21-b657-62b15c5b3fb7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Sgu53Pka95I03eM7",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1N_5DmvIZe8M62JNYbQt5Xoy0chA0P99YV0smcCw_c9Q",
+          "mode": "list",
+          "cachedResultName": "Invoice Follow Up",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1N_5DmvIZe8M62JNYbQt5Xoy0chA0P99YV0smcCw_c9Q/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Invoice ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1N_5DmvIZe8M62JNYbQt5Xoy0chA0P99YV0smcCw_c9Q/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Invoice_ID": "={{ $('remider limit').item.json.Invoice_ID }}",
+            "Reminder_Count": "={{ Number($('remider limit').item.json.Reminder_Count || 0) + 1 }}",
+            "Last_Reminder": "={{ $now.toISO() }}",
+            "Followup_Status": "Reminder Sent"
+          },
+          "matchingColumns": [
+            "Invoice_ID"
+          ],
+          "schema": [
+            {
+              "id": "Invoice_ID",
+              "displayName": "Invoice_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Customer_Email",
+              "displayName": "Customer_Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Order_Date",
+              "displayName": "Order_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Delivery_Status",
+              "displayName": "Delivery_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Invoice_Amount",
+              "displayName": "Invoice_Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Due_Date",
+              "displayName": "Due_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Payment_Status",
+              "displayName": "Payment_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Dispute_Status",
+              "displayName": "Dispute_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Reminder_Count",
+              "displayName": "Reminder_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last_Reminder",
+              "displayName": "Last_Reminder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Followup_Status",
+              "displayName": "Followup_Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1296,
+        -272
+      ],
+      "id": "e64f2aab-510b-4739-8523-830f57a2bb2c",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "oU4XDxZtYMFl8NPC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a26cb58b-a9b6-41fa-986b-2db4d2ccac8f",
+              "leftValue": "={{   Number($json.Reminder_Count || 0) < 3 &&   (     !$json.Last_Reminder ||     DateTime.fromISO($json.Last_Reminder).toMillis()     <= $now.minus({ days: 3 }).toMillis()   ) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        864,
+        -176
+      ],
+      "id": "f80070ae-6d9f-4013-9951-9d3fc2f5d731",
+      "name": "remider limit"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If eligibility ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If eligibility ": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "remider limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "remider limit": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8bb98bd7-7d31-4498-bcbe-850086b35cbc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d0ece06c9011ddf928857851d093727f60750b5539b697b54d78966e65f26dc1"
+  },
+  "nodeGroups": [],
+  "id": "9wRWe8ezfzFkn4xL",
+  "tags": []
+}
